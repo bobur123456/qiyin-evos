@@ -3,6 +3,10 @@ from django.views.generic import TemplateView, ListView, DetailView
 from .models import Qirikod,Application, Product,Category, ShoppingCart
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from .forms import MahsulotYaratishForm 
+from django.shortcuts import render, redirect, get_object_or_404  # <--- Mana shu yerga qo'shildi
+from django.views.decorators.http import require_POST
 
 
 from django.contrib import messages
@@ -20,7 +24,8 @@ from .models import (
     ShoppingCart, 
     Order, 
     OrderItem, 
-    Coupon
+    Coupon,
+    Mijoz
 )
 
 from django.views.generic import TemplateView,CreateView, FormView
@@ -184,27 +189,32 @@ class UserLoginView(NotLoginRequiredMixin, FormView):
     template_name = 'auth/login.html'
     success_url = '/'
 
-    def form_valid(self, form):
-        username = form.cleaned_data.get('username')
-        password = form.cleaned_data.get('password')
-        db_user = Users.objects.filter(username=username).first()
+#     def form_valid(self, form):
+#         username = form.cleaned_data.get('username')
+#         password = form.cleaned_data.get('password')
+#         db_user = Users.objects.filter(username=username).first()
         
-        if db_user and db_user.check_password(password):
-            if db_user.user_type == "operator":
-                messages.success(self.request, "Xush kelibsiz ✅")
-                login(self.request, db_user)
-                return redirect('operator_list')
-            else:
-                login(self.request, db_user)
-                messages.success(self.request, "Xush kelibsiz ✅")
-                return redirect(self.success_url)
+#         if db_user and db_user.check_password(password):
+#             if db_user.user_type == "operator":
+#                 messages.success(self.request, "Xush kelibsiz ✅")
+#                 login(self.request, db_user)
+#                 return redirect('operator_list')
+#             else:
+#                 login(self.request, db_user)
+#                 messages.success(self.request, "Xush kelibsiz ✅")
+#                 return redirect(self.success_url)
         
-        messages.error(self.request, "Parol yoki Login Xato ❌")
-        return self.form_invalid(form)
+#         messages.error(self.request, "Parol yoki Login Xato ❌")
+#         return self.form_invalid(form)
     
 
 
+class OperatorView(DetailView): # DetailView ishlatamiz
+    model = Order
+    template_name = 'order/operator.html'
+    context_object_name = 'order'
 
+    
 
 class ShoppingCartList(LoginRequiredMixin, TemplateView):
     template_name = 'product/shopping-cart.html'
@@ -448,10 +458,68 @@ class order_detailView(DetailView):
 
 
 
-class orderView(TemplateView):
-    template_name = 'order/order.html'
+# class orderView(TemplateView):
+#     template_name = 'order/order.html'
 
 
 
 class dashboardView(TemplateView):
     template_name = 'order/dashboard.html'
+
+
+
+class MijozView(ListView):
+    model = Mijoz
+    template_name = 'order/mijoz.html'
+    context_object_name = 'Mijoz' 
+
+
+class MahsulotlarView(ListView): # Birinchi harfni katta qiling (yaxshi praktika)
+    model = Product
+    template_name = 'order/mahsulotlar.html'
+    context_object_name = 'products'
+@require_POST
+def mahsulot_ochirish(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    product.delete()
+    return redirect('mahsulotlar_url') 
+
+
+class sozlamalarView(TemplateView):
+    template_name = 'order/sozlamalar.html'
+
+
+
+
+
+class yangilikView(TemplateView):
+    template_name = 'order/yangi_mahsulot.html'
+
+
+
+def mahsulot_tahrirlash(request, pk):
+    # Bazadan tahrirlanadigan mahsulotni topamiz
+    product = get_object_or_404(Product, pk=pk)
+    
+    if request.method == "POST":
+        # Formadan kelgan ma'lumotlarni modelga yuklaymiz
+        product.name = request.POST.get('nomi')
+        product.price = request.POST.get('narxi')
+        # Agar modelingizda boshqa maydonlar bo'lsa, ularni ham qo'shing
+        # Masalan: product.category_id = request.POST.get('kategoriya')
+        
+        product.save() # O'zgarishlarni saqlash
+        messages.success(request, "Mahsulot muvaffaqiyatli yangilandi! ✅")
+        return redirect('mahsulotlar_url') # Mahsulotlar ro'yxatiga qaytish
+
+    return render(request, 'order/yangi_mahsulot.html', {'product': product, 'is_edit': True})
+
+@require_POST
+def mahsulot_count_yangilash(request, pk, action):
+    product = get_object_or_404(Product, pk=pk)
+    if action == 'plus':
+        product.count += 1
+    elif action == 'minus' and product.count > 0:
+        product.count -= 1
+    product.save()
+    return redirect(request.META.get('HTTP_REFERER', 'mahsulotlar'))

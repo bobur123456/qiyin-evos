@@ -3,7 +3,7 @@ from django.contrib.auth.admin import UserAdmin
 from .models import (
     Category, Product, Tags, ProductImage, 
     Application, Qirikod, Banner, Coupon, ShoppingCart,
-    Users, Order, OrderItem, ManzilSaqlash
+    Users, Order, OrderItem, ManzilSaqlash, Mijoz
 )
 
 # 1. Oddiy modellarni ro'yxatdan o'tkazish
@@ -60,3 +60,10 @@ class OrderAdmin(admin.ModelAdmin):
     search_fields = ('id', 'phone', 'user__username')
     list_editable = ('is_status',) # Statusni ro'yxatning o'zida o'zgartirish
     inlines = [OrderItemInline]
+
+
+@admin.register(Mijoz)
+class MijozAdmin(admin.ModelAdmin):
+    list_display = ('ism_familiya', 'telefon', 'viloyat', 'status', 'ro_yxatdan_otgan_sana')
+    list_filter = ('status', 'viloyat')
+    search_fields = ('ism_familiya', 'telefon')

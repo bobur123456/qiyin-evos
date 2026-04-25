@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahsulotlar | System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0061ff;
+            --bg: #f4f7fe;
+            --card-bg: #ffffff;
+            --text-main: #2b3674;
+            --text-muted: #a3aed0;
+            --border: #e0e5f2;
+            --radius: 20px;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .title h1 { font-size: 24px; font-weight: 700; margin: 0; }
+        .title p { color: var(--text-muted); margin: 5px 0 0; }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-add:hover { opacity: 0.85; transform: translateY(-2px); }
+
+        .products-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .table-container { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+
+        th {
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 14px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+        }
+
+        td { padding: 15px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+        .product-info { display: flex; align-items: center; gap: 15px; }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: #eee;
+            object-fit: cover;
+        }
+
+        .product-name { font-weight: 700; font-size: 15px; }
+        .category { color: var(--text-muted); font-size: 13px; }
+
+        .price { font-weight: 700; color: var(--primary); }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-active { background: #e6fcf5; color: #0ca678; }
+        .status-out { background: #fff5f5; color: #fa5252; }
+
+        .action-btns { display: flex; gap: 8px; }
+
+        .btn-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-icon:hover { background: #f8f9ff; color: var(--primary); border-color: var(--primary); }
+
+        /* Plus/Minus tugmalari uchun maxsus uslub */
+        .count-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8f9ff;
+            padding: 5px 10px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .btn-small {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-small:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .edit-form-container {
+            max-width: 600px;
+            display: grid;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-control {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="title">
+            <h1>Mahsulotlar</h1>
+            <p>Barcha mahsulotlarni boshqarish va tahrirlash</p>
+        </div>
+        <a href="{% url 'makk' %}" class="btn-add">
+            <i class="fas fa-plus"></i> Yangi Mahsulot
+        </a>
+    </div>
+
+    <div class="products-card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mahsulot nomi</th>
+                        <th>Kategoriya</th>
+                        <th>Narxi</th>
+                        <th>Zaxira (Soni)</th>
+                        <th>Holat</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            <div class="product-info">
+                                {% if product.img.first %}
+                                    <img src="{{ product.img.first.image.url }}" class="product-img" alt="rasm">
+                                {% else %}
+                                    <div class="product-img" style="display:flex; align-items:center; justify-content:center; background:#eee; color:#ccc;">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="product-name">{{ product.name }}</div>
+                                    <div class="category">ID: #{{ product.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ product.category.name }}</td>
+                        <td class="price">{{ product.price }} UZS</td>
+                        
+                        <td>
+                            <div class="count-controls">
+                                <form action="{% url 'update_count' product.pk 'minus' %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-small">-</button>
+                                </form>
+                                
+                                <span style="font-weight: 700; min-width: 20px; text-align: center;">{{ product.count }}</span>
+                                
+                                <form action="{% url 'update_count' product.pk 'plus' %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-small">+</button>
+                                </form>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if product.is_active %}
+                            <span class="status-badge status-active">Sotuvda</span>
+                            {% else %}
+                            <span class="status-badge status-out">Tugagan</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="{% url 'edit_mahsulot' product.pk %}" class="btn-icon">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                
+                                <form action="{% url 'mahsulot_ochirish' product.pk %}" method="POST" onsubmit="return confirm('Haqiqatdan ham o\'chirmoqchimisiz?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-icon" style="color: #fa5252; border: 1px solid var(--border);">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 50px;">
+                            Hozircha mahsulotlar yo'q
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_edit %}
+    <div class="products-card" style="border-top: 4px solid var(--primary);">
+        <div class="title" style="margin-bottom: 25px;">
+            <h2 style="font-size: 20px;"><i class="fas fa-edit" style="color: var(--primary);"></i> Mahsulotni tahrirlash</h2>
+        </div>
+        
+        <form method="POST" class="edit-form-container">
+            {% csrf_token %}
+            <div class="form-group">
+                <label style="font-weight: 600; font-size: 14px;">Mahsulot nomi</label>
+                <input type="text" name="nomi" class="form-control" value="{{ product.name }}" required>
+            </div>
+            <div class="form-group">
+                <label style="font-weight: 600; font-size: 14px;">Narxi (UZS)</label>
+                <input type="number" name="narxi" class="form-control" value="{{ product.price }}" required>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button type="submit" class="btn-add" style="border: none;">
+                    <i class="fas fa-save"></i> Saqlash
+                </button>
+                <a href="{% url 'mahsulotlar' %}" class="btn-icon" style="width: auto; padding: 0 20px;">
+                    Bekor qilish
+                </a>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+</body>
+</html>

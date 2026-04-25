@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sozlamalar | System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0061ff;
+            --bg: #f4f7fe;
+            --card-bg: #ffffff;
+            --text-main: #2b3674;
+            --text-muted: #a3aed0;
+            --border: #e0e5f2;
+            --radius: 20px;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px;
+        }
+
+        .header { margin-bottom: 30px; }
+        .header h1 { font-size: 24px; font-weight: 700; margin: 0; }
+        .header p { color: var(--text-muted); margin: 5px 0 0; }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-section { text-align: center; }
+        .profile-img-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+        }
+
+        .upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid white;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #f8faff;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 97, 255, 0.1);
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .btn-save:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 992px) {
+            .settings-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Sozlamalar</h1>
+        <p>Profil va tizim sozlamalarini shu yerdan boshqaring</p>
+    </div>
+
+    <div class="settings-grid">
+        <div class="card profile-section">
+            <div class="profile-img-container">
+                <img src="https://ui-avatars.com/api/?name=Admin&background=0061ff&color=fff&size=120" class="profile-img" alt="avatar">
+                <label for="avatar-upload" class="upload-btn">
+                    <i class="fas fa-camera"></i>
+                </label>
+                <input type="file" id="avatar-upload" style="display: none;">
+            </div>
+            <h3>{{ user.get_full_name|default:"Administrator" }}</h3>
+            <p style="color: var(--text-muted); font-size: 14px;">{{ user.user_type|title }}</p>
+            
+            <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;">
+            
+            <div style="text-align: left;">
+                <p style="font-size: 13px; color: var(--text-muted);">Tizimga kirilgan:</p>
+                <p style="font-weight: 600; font-size: 14px;">Bugun, 18-Aprel, 2026</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-user-cog" style="color: var(--primary);"></i>
+                Shaxsiy ma'lumotlar
+            </div>
+            
+            <form>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Ism</label>
+                        <input type="text" class="form-control" value="{{ user.first_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Familiya</label>
+                        <input type="text" class="form-control" value="{{ user.last_name }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>E-mail pochta</label>
+                    <input type="email" class="form-control" value="{{ user.email }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Telefon raqam</label>
+                    <input type="text" class="form-control" placeholder="+998 90 000 00 00">
+                </div>
+
+                <div class="section-title" style="margin-top: 30px;">
+                    <i class="fas fa-lock" style="color: var(--primary);"></i>
+                    Xavfsizlik
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Yangi parol</label>
+                        <input type="password" class="form-control" placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label>Parolni tasdiqlash</label>
+                        <input type="password" class="form-control" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save">O'zgarishlarni saqlash</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

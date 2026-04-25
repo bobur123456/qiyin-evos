@@ -200,3 +200,56 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.product_name} x {self.quantity}" 
+
+
+
+
+
+
+class Mijoz(BaseCreatedModel):
+    # Status tanlovlari
+    class Status(models.TextChoices):
+        YANGI = 'yangi', 'Yangi'
+        VIP = 'vip', 'VIP Mijoz'
+        BLOKLANGAN = 'blocked', 'Bloklangan'
+
+    # Viloyat tanlovlari
+    VILOYAT_CHOICES = [
+        ('toshkent_sh', 'Toshkent sh.'),
+        ('toshkent_v', 'Toshkent vil.'),
+        ('andijon', 'Andijon'),
+        ('fargona', 'Farg\'ona'),
+        ('namangan', 'Namangan'),
+        ('buxoro', 'Buxoro'),
+        ('samarqand', 'Samarqand'),
+        # Qolgan viloyatlarni shunday davom ettirish mumkin
+    ]
+
+    ism_familiya = models.CharField(max_length=255, verbose_name="Mijoz ismi")
+    telefon = models.CharField(max_length=20, unique=True, verbose_name="Telefon raqami")
+    viloyat = models.CharField(max_length=50, choices=VILOYAT_CHOICES, default='toshkent_sh')
+    status = models.CharField(
+        max_length=10, 
+        choices=Status.choices, 
+        default=Status.YANGI
+    )
+    ro_yxatdan_otgan_sana = models.DateTimeField(auto_now_add=True)
+    
+    # Buyurtmalar sonini hisoblash uchun (ForeignKey orqali bog'langan bo'lsa)
+    # Agar alohida buyurtmalar modeli bo'lsa, bu yerda count() qilinadi.
+
+    def __str__(self):
+        return self.ism_familiya
+
+    @property
+    def get_initials(self):
+        """Ism va familiyaning birinchi harflarini qaytaradi (Avatar uchun)"""
+        parts = self.ism_familiya.split()
+        if len(parts) >= 2:
+            return f"{parts[0][0]}{parts[1][0]}".upper()
+        return parts[0][0].upper()
+
+    class Meta:
+        verbose_name = "Mijoz"
+        verbose_name_plural = "Mijozlar"
+        ordering = ['-ro_yxatdan_otgan_sana']
