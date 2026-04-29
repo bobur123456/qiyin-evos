@@ -33,7 +33,6 @@
             padding: 24px; 
             box-shadow: var(--shadow); 
             border: 1px solid rgba(226, 232, 240, 0.8);
-            transition: transform 0.3s ease;
         }
 
         .section-title { 
@@ -78,13 +77,14 @@
         
         .pay-info { flex-grow: 1; }
         .pay-info b { display: block; font-size: 0.95rem; margin-bottom: 2px; }
-        .pay-info span { font-size: 0.8rem; color: var(--text-muted); }
 
         .footer-action { 
             display: flex; justify-content: space-between; align-items: center; 
             position: sticky; bottom: 20px; z-index: 100;
-            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
-            border: 1px solid var(--primary);
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            border: 2px solid var(--primary);
+            padding: 15px 24px;
+            border-radius: 24px;
         }
 
         .total-price-text { font-size: 1.4rem; font-weight: 800; color: var(--text-main); }
@@ -92,15 +92,16 @@
         .btn-submit { 
             background: var(--text-main); color: white; padding: 14px 28px; 
             border-radius: 16px; font-weight: 700; border: none; cursor: pointer; 
-            display: flex; align-items: center; gap: 10px; transition: all 0.4s; font-size: 1rem;
+            display: flex; align-items: center; gap: 10px; transition: 0.3s;
         }
 
+        .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
         .success-bg { background: var(--success) !important; }
     </style>
 </head>
 
 <body>
-    <form action="{% url 'order' pk=1 %}" method="POST" id="main-order-form">
+    <form action="{% url 'checkout' %}" method="POST" id="main-order-form">
         {% csrf_token %}
         
         <div class="wrapper">
@@ -140,10 +141,10 @@
                             <span>Kuryerga to'lash</span>
                         </div>
                         <i class="fas fa-money-bill-wave" style="color: #22c55e;"></i>
-                    </label>
+                    </label>    
 
                     <label class="pay-label">
-                        <input type="radio" name="payment_method" value="card" onchange="updatePayStyle(this); goToCardPage(this);">
+                        <input type="radio" name="payment_method" value="card" onclick="updatePayStyle(this)">
                         <div class="pay-info">
                             <b>Onlayn karta</b>
                             <span>Payme / Click</span>
@@ -156,12 +157,12 @@
             <div class="card footer-action">
                 <div class="price-info">
                     <p style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">Jami:</p>
-                    <div class="total-price-text">{{ jami_narx }} so'm</div>
+                    <div class="total-price-text">{{ total_price }} so'm</div>
                 </div>
                 
-                <button type="button" class="btn-submit" id="submit-order" onclick="handleOrder()">
+               <a href="{% url 'order' %}"> <button type="button" class="btn-submit" id="submit-order" onclick="handleOrder()">
                     <span id="btn-text">Tasdiqlash</span>
-                    <i class="fas fa-arrow-right" id="btn-icon"></i>
+                    <i class="fas fa-arrow-right" id="btn-icon"></i></a>
                 </button>
             </div>
         </div>
@@ -179,6 +180,11 @@
                     map = L.map('map').setView([41.311, 69.240], 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
                     marker = L.marker([41.311, 69.240], { draggable: true }).addTo(map);
+                    
+                    marker.on('dragend', function (e) {
+                        const pos = marker.getLatLng();
+                        document.getElementById('address-input').value = `Manzil: ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}`;
+                    });
                     mapInit = true;
                 }, 400);
             }
@@ -189,42 +195,31 @@
             el.closest('.pay-label').classList.add('active');
         }
 
-        function goToCardPage(el) {
-            if (el.checked) {
-                const cardUrl = "{% url 'carta' %}";
-                setTimeout(() => {
-                    window.location.href = cardUrl;
-                }, 300); 
-            }
-        }
-
+        // Tasdiqlash tugmasi bosilganda ishlaydigan mantiq
         function handleOrder() {
-            const address = document.getElementById('address-input').value.trim();
+            const addressInput = document.getElementById('address-input');
+            const addressValue = addressInput.value.trim();
+            const form = document.getElementById('main-order-form');
             const btn = document.getElementById('submit-order');
             const btnText = document.getElementById('btn-text');
             const btnIcon = document.getElementById('btn-icon');
-            const form = document.getElementById('main-order-form');
 
-            if (!address || address.length < 5) {
-                alert("Iltimos, aniq manzilingizni kiriting!");
-                return;
-            }
+          
 
-            btn.style.width = btn.offsetWidth + "px";
+            // 2. Tugmani yuklanish holatiga o'tkazish
             btn.disabled = true;
-            btnText.innerText = "Yuborilmoqda";
+            btnText.innerText = "Yuborilmoqda...";
             btnIcon.className = "fas fa-circle-notch fa-spin";
 
+            // 3. Vizual effekt va formani yuborish
             setTimeout(() => {
                 btn.classList.add('success-bg');
                 btnText.innerText = "Tayyor!";
                 btnIcon.className = "fas fa-check";
                 
-                setTimeout(() => {
-                    // Formani tepadagi action URL-ga (order sahifasiga) yuboradi
-                    form.submit();
-                }, 800);
-            }, 1500);
+                // Formani POST orqali yuborish
+                form.submit();
+            }, 1200);
         }
     </script>
 </body>

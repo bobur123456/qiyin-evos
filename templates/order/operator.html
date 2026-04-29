@@ -2,192 +2,154 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buyurtma Tafsilotlari | #{{ order.id }}</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    <title>Savatcha | Promokod bilan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        :root {
-            --primary: #6366f1;
-            --bg-body: #f4f7fe;
-            --card-bg: #ffffff;
-            --text-main: #2b3674;
-            --text-muted: #a3aed0;
-            --border: #e2e8f0;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            padding: 40px 0;
-        }
-
-        .order-card {
-            background: white;
-            border-radius: 24px;
-            border: none;
-            box-shadow: 0px 20px 40px rgba(112, 144, 176, 0.1);
-            overflow: hidden;
-        }
-
-        .order-header {
-            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
-            padding: 40px;
-            color: white;
-        }
-
-        .status-pill {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            padding: 8px 20px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 14px;
-            text-transform: uppercase;
-        }
-
-        .info-section {
-            padding: 30px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .product-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #f0f2ff;
-            color: var(--primary);
-            font-size: 24px;
-        }
-
-        .summary-box {
-            background: #f8fafc;
-            border-radius: 20px;
-            padding: 25px;
-        }
-
-        .total-price {
-            color: var(--primary);
-            font-size: 24px;
-            font-weight: 800;
-        }
-
-        .back-btn {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .back-btn:hover { color: var(--primary); }
+        :root { --primary: #3b82f6; --danger: #ef4444; --success: #10b981; --bg: #f8fafc; --border: #e2e8f0; }
+        body { background: var(--bg); margin: 40px; font-family: 'Inter', sans-serif; }
+        
+        .cart-container { background: white; padding: 30px; border-radius: 20px; max-width: 900px; margin: auto; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .cart-item { display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: center; padding: 20px 0; border-bottom: 1px solid #f1f5f9; }
+        .item-img { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; }
+        
+        /* Promokod stili */
+        .promo-section { background: #f1f5f9; padding: 15px; border-radius: 12px; margin-top: 20px; display: flex; gap: 10px; align-items: center; }
+        .promo-input { padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; flex: 1; }
+        .btn-promo { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        
+        .discount-info { color: var(--success); font-size: 14px; margin-top: 5px; display: none; }
+        .cart-footer { margin-top: 20px; border-top: 2px solid var(--border); padding-top: 20px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 10px; }
+        .btn-checkout { background: var(--primary); color: white; padding: 12px 40px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; width: 100%; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            
-            <a href="{% url 'operator_list' %}" class="back-btn mb-4 d-inline-block">
-                <i class="fas fa-arrow-left me-2"></i> Ro'yxatga qaytish
-            </a>
+<div class="cart-container">
+    <h3><i class="fas fa-shopping-cart"></i> Orderlar</h3>
 
-            <div class="order-card">
-                <div class="order-header d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="opacity-75 mb-1">Buyurtma raqami:</h5>
-                        <h2 class="fw-bold mb-0">#{{ order.id }}</h2>
-                    </div>
-                    <div class="text-end">
-                        <span class="status-pill">
-                            <i class="fas fa-info-circle me-2"></i> {{ order.get_is_status_display }}
-                        </span>
-                        <p class="mt-2 mb-0 opacity-75 small">Sana: {{ order.created_at|date:"d.m.Y | H:i" }}</p>
-                    </div>
-                </div>
-
-                <div class="row g-0">
-                    <div class="col-md-7 info-section border-end">
-                        <h6 class="fw-bold mb-4 text-uppercase small text-muted">Savatdagi mahsulotlar</h6>
-                        
-                        {% for item in order.items.all %}
-                        <div class="d-flex align-items-center mb-4">
-                            <div class="product-icon me-3">
-                                <i class="fas fa-hamburger"></i>
-                            </div>
-                            <div class="flex-grow-1">
-                                <h6 class="fw-bold mb-0">{{ item.product_name }}</h6>
-                                <small class="text-muted">{{ item.quantity }} x {{ item.price }} UZS</small>
-                            </div>
-                            <div class="fw-bold text-primary">{{ item.get_total_price }} UZS</div>
-                        </div>
-                        {% empty %}
-                        <p class="text-muted text-center py-4">Mahsulotlar topilmadi.</p>
-                        {% endfor %}
-                    </div>
-
-                    <div class="col-md-5 info-section bg-light bg-opacity-25">
-                        <h6 class="fw-bold mb-4 text-uppercase small text-muted">Mijoz ma'lumotlari</h6>
-                        
-                        <div class="mb-4">
-                            <p class="text-muted small mb-1">Foydalanuvchi:</p>
-                            <p class="fw-bold mb-0">{{ order.user.get_full_name|default:order.user.username }}</p>
-                        </div>
-
-                        <div class="mb-4">
-                            <p class="text-muted small mb-1">Bog'lanish:</p>
-                            <p class="fw-bold mb-0">{{ order.phone|default:"Kiritilmagan" }}</p>
-                        </div>
-
-                        <div class="mb-0">
-                            <p class="text-muted small mb-1">Yetkazib berish manzili:</p>
-                            <p class="fw-bold mb-0">
-                                <i class="fas fa-map-marker-alt text-danger me-1"></i>
-                                {{ order.address|default:"Manzil ko'rsatilmagan" }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-4">
-                    <div class="summary-box">
-                        <div class="row align-items-center">
-                            <div class="col-sm-6">
-                                <p class="text-muted mb-1">To'lov usuli: <strong>{{ order.get_payment_method_display }}</strong></p>
-                                <p class="text-muted mb-0">Izoh: 
-                                    <span class="fst-italic">"{{ order.description|default:"Izoh qoldirilmagan" }}"</span>
-                                </p>
-                            </div>
-                            <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
-                                <p class="text-muted mb-1">Umumiy to'lov:</p>
-                                <div class="total-price">{{ order.total_order_price }} UZS</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="p-4 bg-light border-top d-flex gap-2 justify-content-end">
-                    {% if order.is_status != 'canceled' and order.is_status != 'completed' %}
-                    <button class="btn btn-outline-danger rounded-3 px-4 fw-bold">
-                        <i class="fas fa-times me-2"></i> Bekor qilish
-                    </button>
-                    <button class="btn btn-success rounded-3 px-4 fw-bold">
-                        <i class="fas fa-check me-2"></i> Yakunlash
-                    </button>
-                    {% endif %}
-                </div>
+    {% for item in items %}
+    <div class="cart-item" data-price="{{ item.price }}">
+        <div style="display: flex; gap: 15px; align-items: center;">
+            {% with first_img=item.img.first %}
+                {% if first_img %}
+                    <img src="{{ first_img.image.url }}" class="item-img">
+                {% else %}
+                    <div style="width:70px; height:70px; background:#eee; border-radius:10px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-image"></i></div>
+                {% endif %}
+            {% endwith %}
+            <div>
+                <div style="font-weight: bold;">{{ item.name }}</div>
+                <small style="color: var(--danger);">O'chirish</small>
             </div>
         </div>
+
+        <div style="display: flex; border: 1px solid var(--border); border-radius: 8px; width: fit-content; margin: auto;">
+            <button class="count-btn minus" style="padding: 5px 10px; border:none; cursor:pointer;">-</button>
+            <input type="number" value="1" class="count-input" style="width:30px; text-align:center; border:none;" readonly>
+            <button class="count-btn plus" style="padding: 5px 10px; border:none; cursor:pointer;">+</button>
+        </div>
+
+        <div style="text-align: right; font-weight: bold;">
+            <span class="total-item-price">{{ item.price }}</span> UZS
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="promo-section">
+        <input type="text" id="promo-code" class="promo-input" placeholder="Promokodni kiriting">
+        <button class="btn-promo" onclick="checkCoupon()">Qo'llash</button>
+    </div>
+    <div id="promo-msg" class="discount-info"></div>
+
+    <div class="cart-footer">
+        <div class="total-row">
+            <span>Mahsulotlar:</span>
+            <span><span id="sub-total">0</span> UZS</span>
+        </div>
+        <div class="total-row" id="discount-row" style="display: none; color: var(--success);">
+            <span>Chegirma (<span id="percent-val">0</span>%):</span>
+            <span>-<span id="discount-amt">0</span> UZS</span>
+        </div>
+        <div class="total-row" style="font-weight: 800; font-size: 22px; color: var(--primary);">
+            <span>Jami:</span>
+            <span><span id="grand-total">0</span> UZS</span>
+        </div>
+        <a href="{% url 'aa' %}"><button class="btn-checkout">TUGATISH</button></a>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let discountPercent = 0;
+
+    function calculateAll() {
+        let subtotal = 0;
+        document.querySelectorAll('.cart-item').forEach(item => {
+            const price = parseFloat(item.querySelector('.total-item-price').innerText.replace(/[^0-9.-]+/g,""));
+            subtotal += price;
+        });
+
+        const discountAmt = (subtotal * discountPercent) / 100;
+        const grandTotal = subtotal - discountAmt;
+
+        document.getElementById('sub-total').innerText = subtotal.toLocaleString();
+        document.getElementById('discount-amt').innerText = discountAmt.toLocaleString();
+        document.getElementById('grand-total').innerText = grandTotal.toLocaleString();
+    }
+
+    // Promokodni tekshirish (AJAX orqali)
+    function checkCoupon() {
+        const code = document.getElementById('promo-code').value;
+        if (!code) return;
+
+        // Haqiqiy loyihada: fetch(`/apply-coupon/?code=${code}`) bo'ladi
+        // Hozircha namunaviy simulatsiya:
+        fetch(`/apply-coupon/?code=${code}`) // URL o'zingizni viewga mos bo'lishi kerak
+            .then(res => res.json())
+            .then(data => {
+                const msg = document.getElementById('promo-msg');
+                if (data.success) {
+                    discountPercent = data.discount_percent;
+                    msg.innerText = data.message;
+                    msg.style.display = 'block';
+                    msg.style.color = 'var(--success)';
+                    document.getElementById('discount-row').style.display = 'flex';
+                    document.getElementById('percent-val').innerText = discountPercent;
+                } else {
+                    discountPercent = 0;
+                    msg.innerText = data.message;
+                    msg.style.display = 'block';
+                    msg.style.color = 'var(--danger)';
+                    document.getElementById('discount-row').style.display = 'none';
+                }
+                calculateAll();
+            });
+    }
+
+    // Plus/Minus tugmalari
+    document.querySelectorAll('.cart-item').forEach(item => {
+        const plus = item.querySelector('.plus');
+        const minus = item.querySelector('.minus');
+        const input = item.querySelector('.count-input');
+        const priceSpan = item.querySelector('.total-item-price');
+        const unitPrice = parseFloat(item.getAttribute('data-price'));
+
+        plus.onclick = () => {
+            input.value = parseInt(input.value) + 1;
+            priceSpan.innerText = (unitPrice * input.value).toLocaleString();
+            calculateAll();
+        };
+
+        minus.onclick = () => {
+            if (input.value > 1) {
+                input.value = parseInt(input.value) - 1;
+                priceSpan.innerText = (unitPrice * input.value).toLocaleString();
+                calculateAll();
+            }
+        };
+    });
+
+    calculateAll();
+</script>
 </body>
 </html>
