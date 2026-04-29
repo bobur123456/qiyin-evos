@@ -4,334 +4,225 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Savatcha</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary: #4285f4;
-            --danger: #ff4d4d;
-            --success: #2ecc71;
-            --gray-100: #f8f9fa;
-            --gray-200: #e2e8f0;
-            --gray-500: #718096;
-            --dark: #2d3748;
-        }
-
-        body {
-            background-color: #f4f7f6;
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            padding: 20px;
-        }
-
         .cart-container {
+            font-family: 'Inter', sans-serif;
             background: #ffffff;
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 900px;
-            margin: 0 auto;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-        }
-
-        .cart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--gray-100);
-            padding-bottom: 15px;
-            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 800px;
+            margin: 20px auto;
         }
 
         .cart-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--dark);
-            margin: 0;
-        }
-
-        .cart-item {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
-            align-items: center;
-            padding: 20px 0;
-            border-bottom: 1px solid var(--gray-100);
-            transition: 0.3s;
-        }
-
-        .cart-item:hover {
-            background-color: #fafafa;
-            padding-left: 10px;
-            padding-right: 10px;
-            border-radius: 12px;
-        }
-
-        .item-info {
             display: flex;
-            flex-direction: column;
-            gap: 5px;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #4285f4;
+            margin-bottom: 20px;
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cart-table th {
+            text-align: left;
+            font-size: 13px;
+            color: #718096;
+            font-weight: 500;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .cart-item td {
+            padding: 20px 0;
         }
 
         .item-name {
             font-weight: 600;
-            font-size: 17px;
-            color: var(--dark);
+            font-size: 16px;
+            margin-bottom: 4px;
         }
 
         .badge-hit {
-            background: #ff9f43;
+            background: #FF9F43;
             color: white;
             font-size: 10px;
-            padding: 3px 8px;
-            border-radius: 20px;
-            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
             margin-left: 5px;
+            vertical-align: middle;
+            text-transform: uppercase;
         }
 
         .remove-btn {
-            color: var(--danger);
-            font-size: 13px;
-            font-weight: 500;
+            color: #f56565;
+            font-size: 12px;
+            cursor: pointer;
             text-decoration: none;
-            width: fit-content;
-            margin-top: 5px;
-            transition: 0.2s;
         }
 
-        .remove-btn:hover {
-            text-decoration: underline;
-            opacity: 0.8;
-        }
-
-        /* Miqdor boshqaruvi */
         .qty-control {
             display: flex;
             align-items: center;
-            background: var(--gray-100);
-            border-radius: 12px;
-            padding: 5px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
             width: fit-content;
-            margin: 0 auto;
+            overflow: hidden;
         }
 
         .qty-control button {
-            background: white;
+            background: #fff;
             border: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            padding: 8px 12px;
             cursor: pointer;
-            font-size: 18px;
-            font-weight: 600;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-size: 16px;
             transition: 0.2s;
-        }
-
-        .qty-control button:hover {
-            background: var(--primary);
-            color: white;
+            user-select: none;
         }
 
         .qty-control input {
-            width: 45px;
+            width: 40px;
             text-align: center;
             border: none;
-            background: transparent;
+            background: #f1f5f9;
             font-weight: 700;
-            font-size: 15px;
-            color: var(--dark);
+            padding: 8px 0;
+            outline: none;
         }
 
         .item-price {
-            text-align: right;
             font-weight: 700;
-            font-size: 18px;
-            color: var(--dark);
-        }
-
-        .old-price {
-            font-size: 13px;
-            color: var(--gray-500);
-            text-decoration: line-through;
-            margin-bottom: 2px;
-        }
-
-        /* Footer qismi */
-        .cart-footer {
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px solid var(--gray-100);
-        }
-
-        .summary-box {
-            background: var(--gray-100);
-            padding: 20px;
-            border-radius: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .total-label {
             font-size: 16px;
-            color: var(--gray-500);
+            text-align: right;
         }
 
-        .total-price-val {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .actions-row {
+        .cart-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 20px;
+            margin-top: 24px;
+            flex-wrap: wrap;
             gap: 15px;
         }
 
-        .promo-group {
+        .total-price {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .total-price span {
+            color: #4285f4;
+        }
+
+        .promo-section {
             display: flex;
+            align-items: center;
             gap: 10px;
         }
 
         .promo-input {
-            border: 1px solid var(--gray-200);
-            border-radius: 12px;
-            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 15px;
             outline: none;
-            width: 150px;
-            transition: 0.3s;
+            font-size: 14px;
+            min-width: 120px;
         }
 
-        .promo-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
-        }
-
-        .btn {
-            border-radius: 12px;
-            padding: 12px 25px;
+        .promo-apply-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: 0.3s;
-            border: none;
         }
 
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #3367d6;
-            transform: translateY(-2px);
-        }
-
-        .btn-checkout {
-            background: var(--dark);
-            color: white;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            padding: 12px 40px;
-        }
-
-        .btn-checkout:hover {
-            background: #000;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        #promo-status {
-            color: var(--success);
-            font-size: 14px;
+        .apply-btn {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 20px;
             font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 600px) {
-            .cart-item {
-                grid-template-columns: 1fr;
-                gap: 15px;
-                text-align: center;
-            }
-            .item-info, .qty-control, .item-price {
-                margin: 0 auto;
-                text-align: center;
-            }
-            .actions-row {
-                flex-direction: column;
-            }
-            .promo-group {
-                width: 100%;
-            }
-            .promo-input {
-                flex: 1;
-            }
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
 <div class="cart-container">
-    <div class="cart-header">
-        <h1 class="cart-title">Savatchangiz</h1>
-        <span style="color: var(--gray-500); font-size: 14px;">2 ta mahsulot</span>
+    <div class="cart-title">
+        🛒 Savatchadagi mahsulotlar
     </div>
 
-    <div class="cart-list">
-        {% for item in cart_items %}
-        <div class="cart-item" id="item-{{ item.product.id }}">
-            <div class="item-info">
-                <div class="item-name">
-                    {{ item.product.name }}
-                    {% if item.product.is_hit %}
-                    <span class="badge-hit">HIT</span>
-                    {% endif %}
-                </div>
-                <a href="#" class="remove-btn">
-                    🗑 O'chirish
-                </a>
-            </div>
-
-            <div class="qty-control">
-                <button type="button" onclick="decrement(this)">−</button>
-                <input type="text" class="qty-input" 
-                       data-unit-price="{{ item.product.get_current_price }}" 
-                       value="{{ item.quantity }}" readonly>
-                <button type="button" onclick="increment(this)">+</button>
-            </div>
-
-            <div class="item-price">
-                {% if item.product.sale > 0 %}
-                    <div class="old-price">{{ item.product.price }} UZS</div>
-                    <div style="color: var(--danger);" class="item-price-val">
-                        {{ item.subtotal }} UZS
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Mahsulot</th>
+                <th style="text-align: center;">Soni</th>
+                <th style="text-align: right;">Narxi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr class="cart-item">
+                <td>
+                    <div class="item-name">
+                        {{ item.product.name }} 
+                        {% if item.product.is_hit %}
+                        <span class="badge-hit">HIT</span>
+                        {% endif %}
                     </div>
-                {% else %}
-                    <div class="item-price-val">{{ item.product.price }} UZS</div>
-                {% endif %}
-            </div>
-        </div>
-        {% endfor %}
-    </div>
+                    <a href="#" class="remove-btn">O'chirish</a>
+                </td>
+                <td style="display: flex; justify-content: center;">
+                    <div class="qty-control">
+                        <button type="button" onclick="decrement(this)">-</button>
+                        <input type="text" class="qty-input" 
+                               data-unit-price="{{ item.product.sale|default:item.product.price }}" 
+                               value="{{ item.quantity }}" readonly>
+                        <button type="button" onclick="increment(this)">+</button>
+                    </div>
+                </td>
+                <td class="item-price">
+                    {% if item.product.sale > 0 %}
+                        <div style="font-size: 0.75rem; color: #a0aec0; text-decoration: line-through;">
+                            {{ item.product.price }} UZS
+                        </div>
+                        <div style="color: #e53e3e;" class="item-price-val">
+                            {{ item.subtotal }} UZS 
+                        </div>
+                    {% else %}
+                        <div class="item-price-val">{{ item.product.price }} UZS</div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
     <div class="cart-footer">
-        <div id="promo-status" style="display: none;">
-            ✅ <span id="discount-percent">0</span>% chegirma qo'llanildi!
+        <div class="total-price">
+            Jami: <span id="total-display">{{ total_price }} UZS</span>
         </div>
         
-        <div class="summary-box">
-            <span class="total-label">Umumiy to'lov:</span>
-            <span class="total-price-val" id="total-display">{{ total_price }} UZS</span>
-        </div>
-
-        <div class="actions-row">
-            <div class="promo-group">
-                <input type="text" id="promo-code-input" class="promo-input" placeholder="Promokod">
-                <button type="button" id="apply-promo-btn" class="btn btn-primary" onclick="applyCoupon()">Qo'llash</button>
+        <div class="promo-section">
+            <div id="promo-status" style="display: none; color: #28a745; font-weight: bold; margin-right: 10px;">
+                ✅ <span id="discount-percent">0</span>% chegirma qo'llanildi!
             </div>
+
+            <input type="text" id="promo-code-input" class="promo-input" placeholder="Promokod">
+            <button type="button" id="apply-promo-btn" class="promo-apply-btn" onclick="applyCoupon()">Qo'llash</button>
             
-            <a href="{% url 'checkout' %}">
-                <button type="button" class="btn btn-checkout">Rasmiylashtirish</button>
+            <a href="{% url 'checkout'%}" style="text-decoration: none;">
+                <button type="button" class="apply-btn">chekaut</button>
             </a>
         </div>
     </div>
@@ -340,6 +231,7 @@
 <script>
     let discountRate = 0;
 
+    // Har bir qatorning summasini hisoblash va ko'rsatish
     function calculateRow(row) {
         const qtyInput = row.querySelector('.qty-input');
         const priceDisplay = row.querySelector('.item-price-val');
@@ -348,10 +240,13 @@
         let qty = parseInt(qtyInput.value) || 1;
         let subtotal = qty * unitPrice;
         
+        // Faqat shu mahsulot qatoridagi narxni yangilash
         priceDisplay.innerText = Math.round(subtotal).toLocaleString() + " UZS";
+        
         return subtotal;
     }
 
+    // Umumiy savat summasini yangilash
     function updateCartTotal() {
         let total = 0;
         const rows = document.querySelectorAll('.cart-item');
@@ -360,6 +255,7 @@
             total += calculateRow(row);
         });
 
+        // Promokod bo'lsa, umumiy summadan chegirish
         if (discountRate > 0) {
             total = total - (total * discountRate / 100);
         }
@@ -368,6 +264,7 @@
     }
 
     function increment(btn) {
+        // Tugma orqali o'zining yonidagi inputni topish
         const input = btn.parentElement.querySelector('.qty-input');
         input.value = parseInt(input.value) + 1;
         updateCartTotal();
@@ -390,10 +287,13 @@
             discountRate = 10;
             document.getElementById('promo-status').style.display = "block";
             document.getElementById('discount-percent').innerText = discountRate;
-            codeInput.parentElement.style.display = "none";
+            
+            codeInput.style.display = "none";
+            document.getElementById('apply-promo-btn').style.display = "none";
+            
             updateCartTotal();
         } else {
-            alert("Promokod xato!");
+            alert("Promokod xato yoki muddati o'tgan!");
         }
     }
 </script>
