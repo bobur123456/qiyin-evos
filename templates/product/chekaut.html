@@ -145,10 +145,10 @@
 
                     <label class="pay-label">
                         <input type="radio" name="payment_method" value="card" onclick="updatePayStyle(this)">
-                        <div class="pay-info">
+                        <a href="{% url 'carta' %}"><div class="pay-info">
                             <b>Onlayn karta</b>
                             <span>Payme / Click</span>
-                        </div>
+                        </div></a>
                         <i class="fas fa-mobile-screen-button" style="color: #6366f1;"></i>
                     </label>
                 </div>
@@ -157,9 +157,13 @@
             <div class="card footer-action">
                 <div class="price-info">
                     <p style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">Jami:</p>
-                    <div class="total-price-text">{{ total_price }} so'm</div>
+                    <div class="total-price-text">{{ total_price }}so'm</div>
                 </div>
                 
+           
+        
+
+
                <a href="{% url 'order' %}"> <button type="button" class="btn-submit" id="submit-order" onclick="handleOrder()">
                     <span id="btn-text">Tasdiqlash</span>
                     <i class="fas fa-arrow-right" id="btn-icon"></i></a>
